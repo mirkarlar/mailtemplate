@@ -1,1 +1,30 @@
-simple template with substitution of a view vars
+Mail template
+=============
+
+A small Java library for rendering plain-text mail bodies. It requires Java 8 or
+newer and uses Apache Commons Text for substitution; it does not send mail.
+
+Build and test with `mvn test`, or install locally with `mvn install`. The Maven
+coordinates are `com.example:mailtemplate:1.0-SNAPSHOT`.
+
+Example:
+
+```java
+MailTemplateService service = new DefaultMailTemplateService();
+Map<String, Object> variables = new HashMap<>();
+variables.put("name", "Ada");
+String body = service.render("Hello ${name}!", variables); // Hello Ada!
+```
+
+Import the service classes from `com.example.mailtemplate` and the map classes
+from `java.util`. Values are converted to strings. Missing or null values cause
+an `IllegalArgumentException`; null templates or maps cause a
+`NullPointerException`. Values are inserted literally, not treated as nested
+templates. Use `$${name}` to render a literal `${name}`. The service is
+stateless and can be reused; callers must not modify the map during rendering.
+
+Templates may contain up to 65,536 UTF-16 code units, and each substituted
+value may contain up to 256 UTF-16 code units after conversion to a string.
+These generous template and short-value defaults reject oversized inputs with
+`IllegalArgumentException`. Unused values are not checked. The rendered body
+can be longer than the template limit because placeholders may be repeated.
